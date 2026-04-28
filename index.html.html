@@ -1,0 +1,489 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);}
+.crm-root{background:var(--color-background-tertiary);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 24px;height:52px;display:flex;align-items:center;gap:16px;}
+.logo{font-size:14px;font-weight:500;color:var(--color-text-primary);letter-spacing:0.5px;white-space:nowrap;}
+.logo span{color:#B8860B;}
+.search-wrap{flex:1;max-width:560px;position:relative;}
+.search-wrap input{width:100%;height:34px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);padding:0 12px 0 34px;font-size:13px;color:var(--color-text-primary);}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--color-text-tertiary);}
+.results-dropdown{position:absolute;top:38px;left:0;right:0;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);z-index:10;overflow:hidden;}
+.result-item{padding:10px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.result-item:last-child{border-bottom:none;}
+.result-item:hover{background:var(--color-background-secondary);}
+.result-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+.result-name{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.result-meta{font-size:11px;color:var(--color-text-secondary);}
+.type-badge{font-size:10px;padding:2px 7px;border-radius:999px;font-weight:500;margin-left:auto;flex-shrink:0;}
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.tb-btn{height:30px;padding:0 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;font-size:12px;color:var(--color-text-secondary);cursor:pointer;}
+.tb-btn:hover{background:var(--color-background-secondary);}
+
+.main-layout{display:grid;grid-template-columns:260px 1fr 300px;gap:0;flex:1;}
+
+.left-panel{background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);padding:20px 16px;display:flex;flex-direction:column;gap:20px;}
+.panel-section-title{font-size:10px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:8px;}
+.nav-item{padding:8px 10px;border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;gap:8px;}
+.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;}
+.nav-item:hover:not(.active){background:var(--color-background-secondary);}
+.nav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.recent-contact{display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;border-radius:var(--border-radius-md);}
+.recent-contact:hover .rc-name{color:var(--color-text-info);}
+.rc-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;}
+.rc-name{font-size:12px;color:var(--color-text-primary);}
+.rc-type{font-size:11px;color:var(--color-text-tertiary);}
+.ai-insight-mini{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11px;color:var(--color-text-secondary);line-height:1.5;border-left:2px solid #B8860B;}
+
+.center-panel{padding:24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;}
+
+.profile-header{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px 24px;}
+.ph-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px;}
+.ph-avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500;flex-shrink:0;}
+.ph-name{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;}
+.ph-title{font-size:13px;color:var(--color-text-secondary);margin-bottom:8px;}
+.ph-badges{display:flex;gap:6px;flex-wrap:wrap;}
+.badge{font-size:10px;padding:3px 9px;border-radius:999px;font-weight:500;}
+.ph-actions{display:flex;gap:8px;margin-left:auto;}
+.action-btn{height:32px;padding:0 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;font-size:12px;cursor:pointer;color:var(--color-text-secondary);}
+.action-btn.primary{background:#B8860B;color:#fff;border-color:#B8860B;}
+.action-btn:hover:not(.primary){background:var(--color-background-secondary);}
+.ph-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-top:16px;border-top:0.5px solid var(--color-border-tertiary);}
+.ph-stat{text-align:center;}
+.ph-stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+.ph-stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+
+.section-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px 20px;}
+.sc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sc-title{font-size:13px;font-weight:500;color:var(--color-text-primary);}
+.sc-action{font-size:11px;color:var(--color-text-info);cursor:pointer;}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;}
+.info-row{display:flex;flex-direction:column;gap:3px;}
+.info-label{font-size:11px;color:var(--color-text-tertiary);}
+.info-val{font-size:13px;color:var(--color-text-primary);}
+.info-val.link{color:var(--color-text-info);cursor:pointer;}
+
+.source-tag{display:inline-flex;align-items:center;gap:4px;font-size:10px;padding:2px 7px;border-radius:999px;margin-top:4px;}
+
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.tl-item:last-child{border-bottom:none;}
+.tl-dot-wrap{display:flex;flex-direction:column;align-items:center;gap:0;padding-top:4px;}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.tl-line{width:1px;flex:1;background:var(--color-border-tertiary);margin-top:4px;}
+.tl-body{flex:1;}
+.tl-title{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.tl-desc{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5;}
+.tl-time{font-size:10px;color:var(--color-text-tertiary);margin-top:3px;}
+.tl-tag{font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;}
+
+.project-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.project-row:last-child{border-bottom:none;}
+.proj-status{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.proj-name{font-size:12px;font-weight:500;color:var(--color-text-primary);flex:1;}
+.proj-val{font-size:12px;color:var(--color-text-primary);font-weight:500;}
+.proj-stage{font-size:10px;color:var(--color-text-secondary);}
+.proj-meta{font-size:10px;color:var(--color-text-tertiary);text-align:right;}
+
+.note-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:8px;border-left:2px solid var(--color-border-secondary);}
+.note-box.personal{border-left-color:#B8860B;}
+.note-meta{font-size:10px;color:var(--color-text-tertiary);margin-top:4px;}
+.add-note{display:flex;gap:8px;margin-top:8px;}
+.add-note input{flex:1;height:32px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);padding:0 10px;font-size:12px;color:var(--color-text-primary);}
+.add-note button{height:32px;padding:0 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;font-size:12px;cursor:pointer;color:var(--color-text-secondary);}
+
+.right-panel{background:var(--color-background-primary);border-left:0.5px solid var(--color-border-tertiary);padding:20px 16px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;}
+.ai-panel{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px 16px;}
+.ai-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.ai-icon{width:20px;height:20px;background:#B8860B;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.ai-icon-inner{width:10px;height:10px;background:#fff;border-radius:50%;}
+.ai-title{font-size:12px;font-weight:500;color:var(--color-text-primary);}
+.ai-badge{font-size:9px;padding:1px 6px;background:#FFF9E6;color:#7A5C00;border-radius:999px;margin-left:auto;}
+.ai-insight-row{font-size:12px;color:var(--color-text-secondary);line-height:1.6;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.ai-insight-row:last-child{border-bottom:none;}
+.ai-insight-row strong{color:var(--color-text-primary);font-weight:500;}
+.ai-ask-btn{width:100%;margin-top:10px;padding:7px;background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:12px;cursor:pointer;color:var(--color-text-secondary);text-align:left;}
+.ai-ask-btn:hover{background:var(--color-background-primary);}
+
+.web-source-item{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.web-source-item:last-child{border-bottom:none;}
+.ws-favicon{width:20px;height:20px;border-radius:4px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--color-text-tertiary);flex-shrink:0;}
+.ws-title{font-size:12px;color:var(--color-text-primary);line-height:1.4;}
+.ws-source{font-size:10px;color:var(--color-text-tertiary);margin-top:2px;}
+.ws-time{font-size:10px;color:var(--color-text-tertiary);}
+
+.scoring-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.scoring-label{font-size:12px;color:var(--color-text-secondary);flex:1;}
+.score-bar-bg{flex:2;height:5px;background:var(--color-border-tertiary);border-radius:999px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:999px;}
+.score-num{font-size:11px;font-weight:500;color:var(--color-text-primary);min-width:24px;text-align:right;}
+
+.connection-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.connection-item:last-child{border-bottom:none;}
+.conn-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0;}
+.conn-name{font-size:12px;color:var(--color-text-primary);}
+.conn-rel{font-size:10px;color:var(--color-text-tertiary);}
+.conn-strength{font-size:10px;padding:1px 6px;border-radius:999px;}
+</style>
+
+<h2 class="sr-only">Schüco PH AI CRM</h2>
+
+<div class="crm-root">
+
+<div class="topbar">
+  <div class="logo">SCHÜCO <span>BLACK</span> <span style="font-weight:400;color:var(--color-text-tertiary);font-size:11px;margin-left:4px;">CRM</span></div>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4"/><path d="M11 11l3 3"/></svg>
+    <input id="search-input" type="text" placeholder="Search architects, homeowners, projects..." value="Sumit Dhawan" />
+    <div class="results-dropdown" id="dropdown" style="display:none;">
+      <div class="result-item" onclick="selectContact('arch')">
+        <div class="result-avatar" style="background:#E6F1FB;color:#0C447C;">SD</div>
+        <div><div class="result-name">Sumit Dhawan</div><div class="result-meta">Principal Architect · Cityspace · NCR</div></div>
+        <span class="type-badge" style="background:#E6F1FB;color:#0C447C;">Architect</span>
+      </div>
+      <div class="result-item" onclick="selectContact('home')">
+        <div class="result-avatar" style="background:#E1F5EE;color:#085041;">PA</div>
+        <div><div class="result-name">Praveen Arora</div><div class="result-meta">Owner · Virgo Group · NCR</div></div>
+        <span class="type-badge" style="background:#E1F5EE;color:#085041;">Homeowner</span>
+      </div>
+      <div class="result-item" onclick="selectContact('arch2')">
+        <div class="result-avatar" style="background:#EEEDFE;color:#3C3489;">HC</div>
+        <div><div class="result-name">Hardesh Chawla</div><div class="result-meta">Principal Architect · Essentia · NCR</div></div>
+        <span class="type-badge" style="background:#EEEDFE;color:#3C3489;">Architect</span>
+      </div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="tb-btn">+ Add Contact</button>
+    <button class="tb-btn">Import</button>
+    <div style="width:30px;height:30px;border-radius:50%;background:#B8860B;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:500;cursor:pointer;">SC</div>
+  </div>
+</div>
+
+<div class="main-layout">
+
+<div class="left-panel">
+  <div>
+    <div class="panel-section-title">Views</div>
+    <div class="nav-item active"><div class="nav-dot" style="background:#378ADD;"></div>All Contacts</div>
+    <div class="nav-item"><div class="nav-dot" style="background:#1D9E75;"></div>Architects</div>
+    <div class="nav-item"><div class="nav-dot" style="background:#B8860B;"></div>Homeowners</div>
+    <div class="nav-item"><div class="nav-dot" style="background:#D85A30;"></div>Hot Leads</div>
+    <div class="nav-item"><div class="nav-dot" style="background:#888780;"></div>Post-Sale</div>
+  </div>
+  <div>
+    <div class="panel-section-title">Recently Viewed</div>
+    <div class="recent-contact"><div class="rc-avatar" style="background:#E6F1FB;color:#0C447C;">SD</div><div><div class="rc-name">Sumit Dhawan</div><div class="rc-type">Architect · Cityspace</div></div></div>
+    <div class="recent-contact"><div class="rc-avatar" style="background:#E1F5EE;color:#085041;">PA</div><div><div class="rc-name">Praveen Arora</div><div class="rc-type">Homeowner · Virgo Group</div></div></div>
+    <div class="recent-contact"><div class="rc-avatar" style="background:#EEEDFE;color:#3C3489;">HC</div><div><div class="rc-name">Hardesh Chawla</div><div class="rc-type">Architect · Essentia</div></div></div>
+    <div class="recent-contact"><div class="rc-avatar" style="background:#FAEEDA;color:#633806;">RK</div><div><div class="rc-name">Rudraksh K</div><div class="rc-type">Architect · 42mm</div></div></div>
+    <div class="recent-contact"><div class="rc-avatar" style="background:#FAECE7;color:#712B13;">AK</div><div><div class="rc-name">Aparna Kaushik</div><div class="rc-type">Architect · AKD</div></div></div>
+  </div>
+  <div>
+    <div class="panel-section-title">AI Summary</div>
+    <div class="ai-insight-mini">Sumit Dhawan has <strong>3 active projects</strong> with Schüco Black. Last visited site was <strong>12 days ago</strong>. Prefer morning meetings.</div>
+  </div>
+</div>
+
+<div class="center-panel">
+
+  <div class="profile-header">
+    <div class="ph-top">
+      <div class="ph-avatar" style="background:#E6F1FB;color:#0C447C;font-size:18px;">SD</div>
+      <div style="flex:1;">
+        <div class="ph-name">Sumit Dhawan</div>
+        <div class="ph-title">Principal Architect · Cityspace · New Delhi, NCR</div>
+        <div class="ph-badges">
+          <span class="badge" style="background:#E6F1FB;color:#0C447C;">Architect</span>
+          <span class="badge" style="background:#E1F5EE;color:#085041;">High Potential</span>
+          <span class="badge" style="background:#FFF9E6;color:#7A5C00;">22 Enquiries</span>
+          <span class="badge" style="background:#FAECE7;color:#712B13;">50% Win Rate</span>
+        </div>
+      </div>
+      <div class="ph-actions">
+        <button class="action-btn">Log Meeting</button>
+        <button class="action-btn">Add Note</button>
+        <button class="action-btn primary">New Enquiry</button>
+      </div>
+    </div>
+    <div class="ph-stats">
+      <div class="ph-stat"><div class="ph-stat-val" style="color:#378ADD;">22</div><div class="ph-stat-lbl">Total Enquiries</div></div>
+      <div class="ph-stat"><div class="ph-stat-val" style="color:#1D9E75;">4</div><div class="ph-stat-lbl">Won Projects</div></div>
+      <div class="ph-stat"><div class="ph-stat-val" style="color:#B8860B;">₹8.2 Cr</div><div class="ph-stat-lbl">Total Value</div></div>
+      <div class="ph-stat"><div class="ph-stat-val" style="color:#D85A30;">3</div><div class="ph-stat-lbl">Ongoing</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div class="section-card">
+      <div class="sc-header"><div class="sc-title">Contact details</div><div class="sc-action">Edit</div></div>
+      <div class="info-grid">
+        <div class="info-row"><div class="info-label">Mobile</div><div class="info-val link">+91 98101 XXXXX</div></div>
+        <div class="info-row"><div class="info-label">Email</div><div class="info-val link">sumit@cityspace.in</div></div>
+        <div class="info-row"><div class="info-label">Firm</div><div class="info-val">Cityspace Architects</div></div>
+        <div class="info-row"><div class="info-label">Location</div><div class="info-val">Greater Kailash, New Delhi</div></div>
+        <div class="info-row"><div class="info-label">LinkedIn</div><div class="info-val link">linkedin.com/in/sumit-d</div></div>
+        <div class="info-row"><div class="info-label">Preferred contact</div><div class="info-val">WhatsApp · Mornings</div></div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary);">
+        <div class="info-label" style="margin-bottom:6px;">Personal notes</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;">Prefers Schüco Black series for ultra-luxury. Has final say in product decisions. Wife (Priya) also involved in finishes — mention her on visits.</div>
+        <div style="margin-top:6px;"><span class="source-tag" style="background:#FFF9E6;color:#7A5C00;border:0.5px solid #EF9F27;">Personal meeting · Daman · Mar 2026</span></div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sc-header"><div class="sc-title">Firm profile</div><div class="sc-action">View all projects</div></div>
+      <div class="info-grid">
+        <div class="info-row"><div class="info-label">Firm size</div><div class="info-val">12–15 employees</div></div>
+        <div class="info-row"><div class="info-label">Founded</div><div class="info-val">2008</div></div>
+        <div class="info-row"><div class="info-label">Specialisation</div><div class="info-val">Ultra-luxury residences</div></div>
+        <div class="info-row"><div class="info-label">Projects/year</div><div class="info-val">~18 active</div></div>
+        <div class="info-row"><div class="info-label">Avg project value</div><div class="info-val">₹8–15 Cr façade</div></div>
+        <div class="info-row"><div class="info-label">Schüco loyalty</div><div class="info-val">Medium — also uses XYZ</div></div>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:0.5px solid var(--color-border-tertiary);">
+        <div class="info-label" style="margin-bottom:4px;">Web sources</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="source-tag" style="background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB;">LinkedIn <span style="opacity:0.6;margin-left:3px;">AI</span></span>
+          <span class="source-tag" style="background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB;">Instagram <span style="opacity:0.6;margin-left:3px;">AI</span></span>
+          <span class="source-tag" style="background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB;">Firm website <span style="opacity:0.6;margin-left:3px;">AI</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="sc-header"><div class="sc-title">Active & past projects</div><div class="sc-action">+ New enquiry</div></div>
+    <div class="project-row">
+      <div class="proj-status" style="background:#1D9E75;"></div>
+      <div style="flex:1;"><div class="proj-name">Praveen Arora Residence · Vasant Vihar</div><div class="proj-stage">Ongoing · BOQ approved · Installation Q3</div></div>
+      <div style="text-align:right;"><div class="proj-val">₹2.4 Cr</div><div class="proj-meta">CPS 2524833 · Prateek</div></div>
+    </div>
+    <div class="project-row">
+      <div class="proj-status" style="background:#1D9E75;"></div>
+      <div style="flex:1;"><div class="proj-name">Sector 42 Villa · Gurugram</div><div class="proj-stage">Ongoing · Primary proposal delivered</div></div>
+      <div style="text-align:right;"><div class="proj-val">₹1.8 Cr</div><div class="proj-meta">CPS 2561022 · Daman</div></div>
+    </div>
+    <div class="project-row">
+      <div class="proj-status" style="background:#378ADD;"></div>
+      <div style="flex:1;"><div class="proj-name">Golf Course Road Penthouse</div><div class="proj-stage">New enquiry · Site visit pending</div></div>
+      <div style="text-align:right;"><div class="proj-val">₹3.1 Cr</div><div class="proj-meta">CPS 2609010 · Daman</div></div>
+    </div>
+    <div class="project-row">
+      <div class="proj-status" style="background:#888780;"></div>
+      <div style="flex:1;"><div class="proj-name">Amritsar Farmhouse</div><div class="proj-stage">Won · Invoiced · Handover Mar 2026</div></div>
+      <div style="text-align:right;"><div class="proj-val">₹0.9 Cr</div><div class="proj-meta">CPS 2498100 · Prateek</div></div>
+    </div>
+    <div class="project-row">
+      <div class="proj-status" style="background:#E24B4A;"></div>
+      <div style="flex:1;"><div class="proj-name">DLF Phase 5 Bungalow</div><div class="proj-stage">Lost · Competitor (AluK) won on pricing</div></div>
+      <div style="text-align:right;"><div class="proj-val">₹1.1 Cr</div><div class="proj-meta">CPS 2480211 · Daman</div></div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="sc-header"><div class="sc-title">Interaction timeline</div><div class="sc-action">Log new</div></div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot" style="background:#B8860B;"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-title">Site visit — Golf Course Penthouse<span class="tl-tag" style="background:#FFF9E6;color:#7A5C00;">Personal</span></div>
+          <div class="tl-desc">Sumit preferred the MB 86 system over AWS. Mentioned ceiling height constraints. Wife Priya wants dark bronze finish. Follow up with custom RAL chart.</div>
+          <div class="tl-time">12 Apr 2026 · Logged by Daman</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot" style="background:#378ADD;"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-title">WhatsApp — BOQ revision sent<span class="tl-tag" style="background:#E6F1FB;color:#0C447C;">Digital</span></div>
+          <div class="tl-desc">Revised BOQ for Vasant Vihar shared. Reduced by 8% after scope change. Awaiting client sign-off.</div>
+          <div class="tl-time">8 Apr 2026 · Prateek</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot" style="background:#1D9E75;"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-title">Schüco Black product event — attended<span class="tl-tag" style="background:#E1F5EE;color:#085041;">Event</span></div>
+          <div class="tl-desc">Attended the Mumbai Black series launch. Showed strong interest in the FW 60+ system. Introduced to engineering team.</div>
+          <div class="tl-time">22 Mar 2026 · Marketing</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot" style="background:#888780;"></div></div>
+        <div class="tl-body">
+          <div class="tl-title">Cold period — 6 weeks no contact<span class="tl-tag" style="background:#F1EFE8;color:#444441;">AI flagged</span></div>
+          <div class="tl-desc">AI detected 42-day gap in engagement. Recommended a check-in call. Daman re-engaged via site visit.</div>
+          <div class="tl-time">Jan–Mar 2026 · Auto-detected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="sc-header"><div class="sc-title">Notes & personal observations</div><div class="sc-action">Add note</div></div>
+    <div class="note-box personal">Strong relationship with Daman — do not reassign without warning. Respond well to site visits over calls. Has referred 2 homeowners to us in the past year.</div>
+    <div class="note-meta">Sachin · AVP · 15 Jan 2026</div>
+    <div class="note-box">Not comfortable with digital BOQ tools — always print and bring hard copy to meetings. Prefers detailed spec sheets with product images.</div>
+    <div class="note-meta">Daman · Sales · 28 Feb 2026</div>
+    <div class="add-note"><input type="text" placeholder="Add a note or observation..." /><button>Save</button></div>
+  </div>
+
+</div>
+
+<div class="right-panel">
+
+  <div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-icon"><div class="ai-icon-inner"></div></div>
+      <div class="ai-title">AI insights</div>
+      <span class="ai-badge">Live</span>
+    </div>
+    <div class="ai-insight-row"><strong>Next best action:</strong> Send RAL dark bronze samples for Golf Course Penthouse before Apr 20 — Priya (wife) is the decision-maker on finishes.</div>
+    <div class="ai-insight-row"><strong>Risk alert:</strong> Cityspace won rate dropped from 64% → 50% this year. Price sensitivity increasing — consider early BOQ discount offer.</div>
+    <div class="ai-insight-row"><strong>Opportunity:</strong> Sumit posted 3 new villa projects on Instagram (Apr 8). Total estimated façade value ₹6–9 Cr. Not yet in system.</div>
+    <div class="ai-insight-row"><strong>Referral value:</strong> 2 homeowners (₹3.2 Cr pipeline) came via Sumit. High advocacy potential — consider inviting to Black Partner programme.</div>
+    <button class="ai-ask-btn" onclick="sendPrompt('Based on Sumit Dhawan\'s profile in the CRM, what should I do to win the Golf Course Penthouse project?')">Ask AI about Sumit ↗</button>
+    <button class="ai-ask-btn" style="margin-top:6px;" onclick="sendPrompt('What are the features I should include in the Schüco Black AI CRM to make it production-ready?')">How to build this CRM ↗</button>
+  </div>
+
+  <div class="section-card" style="padding:14px 16px;">
+    <div class="sc-header"><div class="sc-title">Relationship score</div></div>
+    <div class="scoring-row"><div class="scoring-label">Engagement</div><div class="score-bar-bg"><div class="score-bar-fill" style="width:72%;background:#378ADD;"></div></div><div class="score-num">72</div></div>
+    <div class="scoring-row"><div class="scoring-label">Win rate</div><div class="score-bar-bg"><div class="score-bar-fill" style="width:50%;background:#B8860B;"></div></div><div class="score-num">50</div></div>
+    <div class="scoring-row"><div class="scoring-label">Loyalty</div><div class="score-bar-bg"><div class="score-bar-fill" style="width:58%;background:#1D9E75;"></div></div><div class="score-num">58</div></div>
+    <div class="scoring-row"><div class="scoring-label">Advocacy</div><div class="score-bar-bg"><div class="score-bar-fill" style="width:85%;background:#1D9E75;"></div></div><div class="score-num">85</div></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary);">Overall: <span style="font-weight:500;color:var(--color-text-primary);">66 / 100</span> · High value architect</div>
+  </div>
+
+  <div class="section-card" style="padding:14px 16px;">
+    <div class="sc-header"><div class="sc-title">Web intelligence</div><span style="font-size:10px;color:var(--color-text-tertiary);">AI-gathered</span></div>
+    <div class="web-source-item">
+      <div class="ws-favicon">in</div>
+      <div><div class="ws-title">Cityspace wins IIID Award for luxury residential design</div><div class="ws-source">LinkedIn · cityspace.in</div><div class="ws-time">Mar 2026</div></div>
+    </div>
+    <div class="web-source-item">
+      <div class="ws-favicon">ig</div>
+      <div><div class="ws-title">3 new villa projects posted — Aravalli Hills estate, DLF Camellias, Panchsheel Marg</div><div class="ws-source">Instagram @cityspace_arch</div><div class="ws-time">Apr 8, 2026</div></div>
+    </div>
+    <div class="web-source-item">
+      <div class="ws-favicon">w</div>
+      <div><div class="ws-title">New projects page updated — 2 ultra-luxury farmhouses in pipeline</div><div class="ws-source">cityspace.in/projects</div><div class="ws-time">Feb 2026</div></div>
+    </div>
+  </div>
+
+  <div class="section-card" style="padding:14px 16px;">
+    <div class="sc-header"><div class="sc-title">Connected contacts</div><div class="sc-action">View network</div></div>
+    <div class="connection-item">
+      <div class="conn-avatar" style="background:#E1F5EE;color:#085041;">PA</div>
+      <div style="flex:1;"><div class="conn-name">Praveen Arora</div><div class="conn-rel">Homeowner · referred by Sumit</div></div>
+      <span class="conn-strength" style="background:#E1F5EE;color:#085041;">Strong</span>
+    </div>
+    <div class="connection-item">
+      <div class="conn-avatar" style="background:#FAEEDA;color:#633806;">RK</div>
+      <div style="flex:1;"><div class="conn-name">Rudraksh K</div><div class="conn-rel">Architect · collaborates on large sites</div></div>
+      <span class="conn-strength" style="background:#F1EFE8;color:#5F5E5A;">Warm</span>
+    </div>
+    <div class="connection-item">
+      <div class="conn-avatar" style="background:#E6F1FB;color:#0C447C;">DK</div>
+      <div style="flex:1;"><div class="conn-name">Daman Kumar</div><div class="conn-rel">Sales · primary relationship owner</div></div>
+      <span class="conn-strength" style="background:#E1F5EE;color:#085041;">Owner</span>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<script>
+const inp = document.getElementById('search-input');
+const dd = document.getElementById('dropdown');
+inp.addEventListener('focus', () => { if(inp.value.length > 1) dd.style.display='block'; });
+inp.addEventListener('input', () => { dd.style.display = inp.value.length > 0 ? 'block' : 'none'; });
+inp.addEventListener('blur', () => setTimeout(()=>{ dd.style.display='none'; }, 200));
+function selectContact(type) {
+  dd.style.display='none';
+  const names = {arch:'Sumit Dhawan', home:'Praveen Arora', arch2:'Hardesh Chawla'};
+  inp.value = names[type] || '';
+}
+</script>
+
+<script>
+// === CRM SEARCH ENGINE ===
+
+const DB_KEY = "schuco_crm_contacts";
+
+function getContacts() {
+    return JSON.parse(localStorage.getItem(DB_KEY)) || [];
+}
+
+// Enhanced search
+inp.addEventListener("input", function() {
+
+    const query = inp.value.toLowerCase();
+
+    const contacts = getContacts();
+
+    dd.innerHTML = "";
+
+    if(query.length === 0){
+        dd.style.display = "none";
+        return;
+    }
+
+    const results = contacts.filter(c => {
+
+        return (
+            (c.Name && c.Name.toLowerCase().includes(query)) ||
+            (c.Type && c.Type.toLowerCase().includes(query)) ||
+            (c.Firm && c.Firm.toLowerCase().includes(query)) ||
+            (c.Location && c.Location.toLowerCase().includes(query))
+        );
+
+    }).slice(0,5);
+
+    if(results.length === 0){
+        dd.style.display = "none";
+        return;
+    }
+
+    results.forEach(c => {
+
+        const initials = (c.Name || "NA")
+            .split(" ")
+            .map(n=>n[0])
+            .join("")
+            .substring(0,2);
+
+        const item = document.createElement("div");
+
+        item.className = "result-item";
+
+        item.innerHTML = `
+            <div class="result-avatar" style="background:#E6F1FB;color:#0C447C;">
+                ${initials}
+            </div>
+            <div>
+                <div class="result-name">${c.Name || ""}</div>
+                <div class="result-meta">${c.Firm || ""} · ${c.Location || ""}</div>
+            </div>
+            <span class="type-badge" style="background:#E6F1FB;color:#0C447C;">
+                ${c.Type || ""}
+            </span>
+        `;
+
+        item.onclick = () => {
+            inp.value = c.Name || "";
+            dd.style.display = "none";
+        };
+
+        dd.appendChild(item);
+
+    });
+
+    dd.style.display = "block";
+
+});
+</script>
